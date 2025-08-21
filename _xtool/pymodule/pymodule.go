@@ -1,13 +1,13 @@
 package main
 
-
 import (
-	"os"
-	"fmt"
+	"encoding/json"
 	"flag"
+	"fmt"
+	"os"
 	"strings"
 	_ "unsafe"
-	"encoding/json"
+
 	"github.com/goplus/lib/c"
 	"github.com/goplus/lib/py"
 )
@@ -15,27 +15,23 @@ import (
 //go:linkname SequenceList C.PySequence_List
 func SequenceList(o *py.Object) *py.Object { return nil }
 
-
-
 type library struct {
-	LibName 	string 		`json:"libName"`
-	Depth 		int  		`json:"depth"`
-	Modules 	[]string 	`json:"modules"`
+	LibName string   `json:"libName"`
+	Depth   int      `json:"depth"`
+	Modules []string `json:"modules"`
 }
-
 
 // Python library name to module name mapping
-var libToModule = map[string]string {
-    "scikit-learn": "sklearn",
-    "pillow":       "PIL",
+var libToModule = map[string]string{
+	"scikit-learn": "sklearn",
+	"pillow":       "PIL",
 }
 
-
 func GetModuleName(libName string) string {
-    if mod, ok := libToModule[libName]; ok {
-        return mod
-    }
-    return libName
+	if mod, ok := libToModule[libName]; ok {
+		return mod
+	}
+	return libName
 }
 
 func (pkg *library) getModules(moduleName string, depth int) {
@@ -83,13 +79,13 @@ func main() {
 	depth := flag.Int("d", 1, "extract depth")
 	flag.Parse()
 	if flag.NArg() < 1 {
-        fmt.Fprintln(os.Stderr, "Usage: pymodule [-d <depth>] <libraryName>")
-        os.Exit(1)
-    }
+		fmt.Fprintln(os.Stderr, "Usage: pymodule [-d <depth>] <libraryName>")
+		os.Exit(1)
+	}
 	libraryName := flag.Arg(0)
 	pkg := library{
 		LibName: libraryName,
-		Depth: *depth,
+		Depth:   *depth,
 		Modules: []string{},
 	}
 	pkg.getModules(GetModuleName(libraryName), 1)
